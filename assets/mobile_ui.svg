@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="680" viewBox="0 0 380 680" fill="none">
+  <rect width="380" height="680" rx="34" fill="#0B0F14" stroke="#30363D" stroke-width="4"/>
+  <!-- Phone Header -->
+  <rect x="18" y="24" width="344" height="58" rx="12" fill="#131921" stroke="#26303D"/>
+  <rect x="30" y="35" width="34" height="34" rx="9" fill="#3B82F6"/>
+  <text x="41" y="59" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">V</text>
+  <text x="74" y="50" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700">Secure Drive Vault</text>
+  <text x="74" y="65" fill="#F5B942" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600">Phone / Compatibility Mode</text>
+  <rect x="284" y="38" width="66" height="28" rx="8" fill="#331B1B" stroke="#F85149"/>
+  <text x="300" y="56" fill="#FFA198" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Lock</text>
+
+  <!-- Toolbar Grid -->
+  <rect x="18" y="94" width="344" height="38" rx="10" fill="#131921" stroke="#26303D"/>
+  <text x="32" y="117" fill="#8B98A9" font-family="Segoe UI, Arial, sans-serif" font-size="12">Search encrypted files...</text>
+  <rect x="18" y="140" width="168" height="36" rx="9" fill="#3B82F6"/>
+  <text x="64" y="162" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">+ Add Files</text>
+  <rect x="194" y="140" width="168" height="36" rx="9" fill="#1B232E" stroke="#26303D"/>
+  <text x="244" y="162" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">Grid View</text>
+
+  <!-- Mobile File Card 1 -->
+  <rect x="18" y="190" width="344" height="140" rx="14" fill="#1B232E" stroke="#26303D"/>
+  <rect x="32" y="204" width="36" height="18" rx="5" fill="#132238" stroke="#79C0FF"/>
+  <text x="39" y="217" fill="#79C0FF" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700">IMG</text>
+  <text x="78" y="218" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">passport_scan.jpg</text>
+  <text x="32" y="244" fill="#8B98A9" font-family="Segoe UI, Arial, sans-serif" font-size="11">Subfolder: Documents</text>
+  <text x="32" y="262" fill="#8B98A9" font-family="Segoe UI, Arial, sans-serif" font-size="11">Size: 1.8 MB • 1 chunk</text>
+  <rect x="32" y="278" width="98" height="36" rx="9" fill="#3B82F6"/>
+  <text x="64" y="300" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">Open</text>
+  <rect x="138" y="278" width="102" height="36" rx="9" fill="#242E3B" stroke="#546173"/>
+  <text x="164" y="300" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">Rename</text>
+  <rect x="248" y="278" width="100" height="36" rx="9" fill="#331B1B" stroke="#F85149"/>
+  <text x="278" y="300" fill="#FFA198" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">Delete</text>
+
+  <!-- Mobile Viewer Preview -->
+  <rect x="18" y="346" width="344" height="308" rx="16" fill="#131921" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="32" y="372" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">Viewing: passport_scan.jpg</text>
+  <rect x="32" y="384" width="92" height="28" rx="7" fill="#1B232E" stroke="#26303D"/>
+  <text x="58" y="402" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">◀ Prev</text>
+  <rect x="132" y="384" width="92" height="28" rx="7" fill="#1B232E" stroke="#26303D"/>
+  <text x="158" y="402" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Next ▶</text>
+  <rect x="234" y="384" width="114" height="28" rx="7" fill="#331B1B" stroke="#F85149"/>
+  <text x="252" y="402" fill="#FFA198" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Close &amp; Wipe</text>
+  <rect x="32" y="424" width="316" height="176" rx="10" fill="#0B0F14" stroke="#26303D"/>
+  <text x="118" y="516" fill="#3B82F6" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">In-Memory Preview</text>
+  <text x="96" y="628" fill="#8B98A9" font-family="Segoe UI, Arial, sans-serif" font-size="11">1 / 4 • Discarded on close</text>
+</svg>

@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" fill="none">
+  <rect width="960" height="540" rx="18" fill="#0B0F14"/>
+  <rect x="16" y="16" width="928" height="508" rx="14" fill="#131921" stroke="#26303D" stroke-width="1.5"/>
+  <!-- Header -->
+  <rect x="32" y="28" width="896" height="56" rx="10" fill="#1B232E" stroke="#26303D"/>
+  <rect x="48" y="38" width="36" height="36" rx="9" fill="#3B82F6"/>
+  <text x="60" y="63" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700">V</text>
+  <text x="96" y="54" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Secure Drive Vault</text>
+  <text x="96" y="71" fill="#8B98A9" font-family="Segoe UI, Arial, sans-serif" font-size="11">100% Offline • In-Place Folder Lock • AES-256-GCM</text>
+  <rect x="640" y="42" width="128" height="28" rx="14" fill="#142C1F" stroke="#2EA043"/>
+  <text x="656" y="60" fill="#56D364" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Web Crypto: Ready</text>
+  <rect x="780" y="42" width="132" height="28" rx="9" fill="#331B1B" stroke="#F85149"/>
+  <text x="808" y="60" fill="#FFA198" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">Lock &amp; Close</text>
+
+  <!-- Active Folder Banner -->
+  <rect x="32" y="98" width="896" height="54" rx="12" fill="#132238" stroke="#2F5D9E"/>
+  <text x="50" y="122" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700">Unlocked: Photos</text>
+  <text x="50" y="139" fill="#8B98A9" font-family="Segoe UI, Arial, sans-serif" font-size="11">12 encrypted files • 48.2 MB • In-memory only</text>
+  <rect x="460" y="110" width="98" height="30" rx="8" fill="#1B232E" stroke="#26303D"/>
+  <text x="472" y="129" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Auto-Lock: 5m</text>
+  <rect x="568" y="110" width="126" height="30" rx="8" fill="#3B82F6"/>
+  <text x="582" y="129" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Decrypt &amp; Restore</text>
+  <rect x="704" y="110" width="108" height="30" rx="8" fill="#1B232E" stroke="#26303D"/>
+  <text x="716" y="129" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Verify Integrity</text>
+  <rect x="822" y="110" width="92" height="30" rx="8" fill="#331B1B" stroke="#F85149"/>
+  <text x="836" y="129" fill="#FFA198" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Lock Folder</text>
+
+  <!-- Progress Bar -->
+  <rect x="32" y="166" width="896" height="46" rx="10" fill="#1B232E" stroke="#26303D"/>
+  <text x="48" y="185" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">Encrypting: sunset_4k.mp4 (Chunk 3/6)</text>
+  <rect x="690" y="172" width="170" height="20" rx="10" fill="#2B2312" stroke="#E3A008"/>
+  <text x="702" y="186" fill="#F5B942" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">3/6 done • 3 remaining</text>
+  <text x="875" y="186" fill="#3B82F6" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">68%</text>
+  <rect x="48" y="196" width="864" height="7" rx="3.5" fill="#0B0F14"/>
+  <rect x="48" y="196" width="587" height="7" rx="3.5" fill="#3B82F6"/>
+
+  <!-- Toolbar + Breadcrumbs -->
+  <rect x="32" y="226" width="380" height="36" rx="9" fill="#0B0F14" stroke="#26303D"/>
+  <text x="46" y="249" fill="#8B98A9" font-family="Segoe UI, Arial, sans-serif" font-size="12">Search encrypted files...</text>
+  <rect x="520" y="226" width="96" height="36" rx="9" fill="#3B82F6"/>
+  <text x="537" y="249" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">+ Add Files</text>
+  <rect x="626" y="226" width="96" height="36" rx="9" fill="#1B232E" stroke="#26303D"/>
+  <text x="642" y="249" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">+ New Note</text>
+  <rect x="732" y="226" width="94" height="36" rx="9" fill="#1B232E" stroke="#26303D"/>
+  <text x="748" y="249" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">Grid View</text>
+  <rect x="836" y="226" width="92" height="36" rx="9" fill="#1B232E" stroke="#26303D"/>
+  <text x="849" y="249" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600">Scan Plain</text>
+
+  <!-- Breadcrumb -->
+  <rect x="32" y="274" width="896" height="34" rx="8" fill="#0B0F14" stroke="#26303D"/>
+  <rect x="44" y="279" width="66" height="24" rx="6" fill="#1B232E" stroke="#26303D"/>
+  <text x="56" y="295" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Back</text>
+  <rect x="118" y="279" width="64" height="24" rx="6" fill="#1B232E" stroke="#26303D"/>
+  <text x="131" y="295" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Photos</text>
+  <text x="190" y="295" fill="#8B98A9" font-family="Segoe UI, Arial, sans-serif" font-size="12">/</text>
+  <rect x="202" y="279" width="76" height="24" rx="6" fill="#3B82F6"/>
+  <text x="216" y="295" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Vacation</text>
+
+  <!-- Subfolder Cards + File Rows -->
+  <rect x="32" y="320" width="210" height="58" rx="10" fill="#1B232E" stroke="#3B82F6"/>
+  <text x="48" y="344" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">📁 2025_Trip</text>
+  <text x="48" y="363" fill="#8B98A9" font-family="Segoe UI, Arial, sans-serif" font-size="11">8 file(s) • 24.5 MB</text>
+
+  <rect x="256" y="320" width="210" height="58" rx="10" fill="#1B232E" stroke="#26303D"/>
+  <text x="272" y="344" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700">📁 Documents</text>
+  <text x="272" y="363" fill="#8B98A9" font-family="Segoe UI, Arial, sans-serif" font-size="11">4 file(s) • 3.1 MB</text>
+
+  <!-- File Row 1 -->
+  <rect x="32" y="392" width="896" height="48" rx="8" fill="#1B232E" stroke="#26303D"/>
+  <rect x="46" y="407" width="38" height="20" rx="5" fill="#132238" stroke="#79C0FF"/>
+  <text x="54" y="421" fill="#79C0FF" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700">IMG</text>
+  <text x="96" y="421" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">beach_sunrise.jpg</text>
+  <text x="480" y="421" fill="#8B98A9" font-family="Segoe UI, Arial, sans-serif" font-size="12">2.4 MB</text>
+  <rect x="690" y="402" width="64" height="28" rx="7" fill="#242E3B" stroke="#546173"/>
+  <text x="706" y="420" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Open</text>
+  <rect x="762" y="402" width="72" height="28" rx="7" fill="#242E3B" stroke="#546173"/>
+  <text x="776" y="420" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Rename</text>
+  <rect x="842" y="402" width="72" height="28" rx="7" fill="#331B1B" stroke="#F85149"/>
+  <text x="858" y="420" fill="#FFA198" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Delete</text>
+
+  <!-- File Row 2 -->
+  <rect x="32" y="450" width="896" height="48" rx="8" fill="#1B232E" stroke="#26303D"/>
+  <rect x="46" y="465" width="38" height="20" rx="5" fill="#251A33" stroke="#D2A8FF"/>
+  <text x="55" y="479" fill="#D2A8FF" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="700">VID</text>
+  <text x="96" y="479" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600">sunset_4k.mp4</text>
+  <text x="480" y="479" fill="#8B98A9" font-family="Segoe UI, Arial, sans-serif" font-size="12">24.0 MB (6 chunks)</text>
+  <rect x="690" y="460" width="64" height="28" rx="7" fill="#242E3B" stroke="#546173"/>
+  <text x="706" y="478" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Open</text>
+  <rect x="762" y="460" width="72" height="28" rx="7" fill="#242E3B" stroke="#546173"/>
+  <text x="776" y="478" fill="#EEF2F7" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Rename</text>
+  <rect x="842" y="460" width="72" height="28" rx="7" fill="#331B1B" stroke="#F85149"/>
+  <text x="858" y="478" fill="#FFA198" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="600">Delete</text>
+</svg>

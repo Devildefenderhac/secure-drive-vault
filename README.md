@@ -4,6 +4,16 @@
 
 ---
 
+## 🖼️ UI / UX Overview
+
+### 💻 Desktop UI (Windows & Linux)
+![Secure Drive Vault Desktop UI](./assets/desktop_ui.svg)
+
+### 📱 Mobile UI (Android Phone)
+![Secure Drive Vault Mobile UI](./assets/mobile_ui.svg)
+
+---
+
 ## 🌟 Highlights
 
 - 📦 **One File Only**: Everything lives inside [`vault.html`](./vault.html) — just copy it onto any pen drive, SSD, or PC.
@@ -23,7 +33,7 @@
 | ⚡ **Logic** | **Vanilla JavaScript (ES6+)** | Async chunking, subfolder tree, state management, DOM rendering |
 | 🔒 **Cryptography** | **Web Crypto API** (`AES-256-GCM`, `PBKDF2-SHA256`) | Key derivation (`600,000` rounds), key wrapping, chunk encryption |
 | 📂 **Drive Access** | **File System Access API** (`showDirectoryPicker`) | Direct read/write/delete on Windows & Linux (Chrome / Edge) |
-| 📱 **Mobile Fallback** | **HTML5 File API** (`<input type="file" multiple>`) | Multi-file unlock & in-memory viewing on Android Phone |
+| 📱 **Mobile Fallback** | **HTML5 File API** (`<input type="file" multiple>`) | Multi-file & multi-header unlock on Android Phone |
 | 🎬 **Video Streaming** | **Blob URLs & MediaSource API (MSE)** | Chunk-by-chunk decryption and playback in memory |
 
 ---
@@ -40,7 +50,7 @@ flowchart TD
     F --> G["🔒 Encrypt Files in 4 MB Chunks → Verify → Delete Originals"]
     E -- "Yes (Locked Folder)" --> H["🔓 Enter Password or Recovery Key"]
     D --> H
-    H --> I["📁 Browse Subfolders, View Media in Memory, or Decrypt & Restore"]
+    H --> I["📁 Browse Subfolders, View in Grid/List, Add Notes, Verify, or Restore"]
 ```
 
 ---
@@ -71,12 +81,16 @@ MyPhotos/
 | **Live Progress & Remaining Count** | 📊 | Shows real-time overall percentage (`0%–100%`) and `X/Y done • Z remaining` badge during encryption and decryption. |
 | **Auto-Detect Plain Files** | 🕵️ | If anyone pastes unencrypted files into a locked folder later, unlocking it automatically detects them and asks to encrypt. |
 | **Subfolder Navigation** | 📁 | Interactive subfolder cards and breadcrumb bar (`⬅ Back` / `Root / Subfolder`) with scoped search. |
-| **In-Memory Media Viewer** | 🖼️ | View **Images**, **Videos**, **Audio**, **PDFs**, and **Text** in memory without touching the disk. |
-| **Forward & Backward Viewer** | ◀️▶️ | Step between files with **◀ Prev** / **Next ▶** buttons (or Left/Right Arrow keys on PC). |
-| **Editable Text Files** | ✏️ | Edit `.txt`, `.md`, `.json`, `.csv`, etc. directly in the viewer and re-encrypt on save. |
+| **List & Photo Grid View** | 🖼️ | Switch between Table/Mobile-Card View and a **Grid View** with in-memory image thumbnails. |
+| **Forward & Backward Viewer** | ◀️▶️ | View Images, Videos, Audio, PDFs, and Text in memory and step between files with **◀ Prev** / **Next ▶** (or Arrow keys). |
+| **Create Secure Notes** | 📝 | Write `.txt` / `.md` notes directly inside the vault and encrypt them straight into the current subfolder. |
+| **Editable Text & Instant Rename** | ✏️ | Edit text files and re-encrypt on save, or rename files instantly inside `.vault.idx`. |
 | **No-Extension File Support** | 🧩 | Files with removed extensions prompt for a manual extension (e.g. `.jpg`, `.mp4`) every time—never remembered or guessed. |
-| **Recovery Key (8 × 6)** | 🆘 | 48-character recovery key shown once at lock time (confirm last 6 chars). Unlocks the folder and lets you set a new password instantly. |
-| **Password-Protected Delete** | 🛡️ | Deleting any file requires entering the folder password or recovery key first. |
+| **Auto-Lock Idle Timer** | ⏱️ | Automatically locks the folder and wipes keys/decrypted URLs from memory after inactivity (`5m`, `10m`, `15m`, or `Off`). |
+| **Instant Change Password** | 🔑 | Change the folder password without re-encrypting files, while keeping your existing Recovery Key valid. |
+| **Recovery Key (8 × 6)** | 🆘 | 48-character recovery key shown once at lock time (confirm last 6 chars). Unlocks the folder and sets a new password. |
+| **Verify Folder Integrity** | 🛡️ | One-click health check that verifies every encrypted file's `AES-256-GCM` chunk tags. |
+| **Password-Protected Delete** | 🗑️ | Deleting any file requires entering the folder password or recovery key first. |
 | **Decrypt & Restore Folder** | ♻️ | Restores all files to their original names and subfolders and cleans up `.vault.hdr`, `.vault.idx`, and encrypted chunks. |
 
 ---
@@ -88,7 +102,7 @@ MyPhotos/
 2. Open [`vault.html`](./vault.html) in **Google Chrome** or **Microsoft Edge**.
 3. Click **Choose Folder (Lock or Open)** and pick any folder:
    - **To Lock a Plain Folder**: Enter a strong passphrase → watch the live encryption progress → **write down your 48-character Recovery Key on paper** and type the last 6 characters to confirm.
-   - **To Open a Locked Folder**: Enter your folder password (or click **Forgot password? Use recovery key**) → browse subfolders, open files in memory, add new files, or click **Decrypt & Restore Folder**.
+   - **To Open a Locked Folder**: Enter your folder password (or click **Forgot password? Use recovery key**) → browse subfolders, switch to Grid View, create notes, verify integrity, or click **Decrypt & Restore**.
 
 ### 📱 Phone (Android Chrome + OTG Pen Drive)
 1. Connect your pen drive via OTG (or use phone storage) and open [`vault.html`](./vault.html) in **Chrome**.
@@ -105,4 +119,4 @@ MyPhotos/
 - 🔑 **Use a Strong Passphrase**: 4 to 5 random words (e.g. `correct horse battery staple river`) is strongly recommended.
 - 📝 **Save Your Recovery Key Offline**: Write it on paper and keep it **away from the drive**. Losing both the password and the recovery key means permanent data loss—there is no backdoor.
 - 💾 **Keep an Encrypted Backup**: A physical SSD or pen drive can fail or be deleted by the OS; keep a second copy of your encrypted folder on another drive or cloud storage.
-- 🔒 **Lock When Done**: Click **Lock Folder** (or close the tab) to wipe keys and decrypted data from memory.
+- 🔒 **Lock When Done**: Click **Lock Folder** (or rely on **Auto-Lock**) to wipe keys and decrypted data from memory.

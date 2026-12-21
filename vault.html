@@ -176,6 +176,27 @@
   .subfolder-card:hover { border-color: var(--accent); background: #222c3a; }
   .subfolder-name { font-weight: 700; font-size: 13px; word-break: break-word; }
 
+  .file-grid-view {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px;
+  }
+  .grid-card {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    transition: border-color 0.15s;
+  }
+  .grid-card:hover { border-color: var(--accent); }
+  .grid-thumb {
+    width: 100%; height: 110px; border-radius: 8px; background: var(--bg);
+    display: grid; place-items: center; overflow: hidden; cursor: pointer;
+    font-size: 12px; font-weight: 700; color: var(--muted);
+  }
+  .grid-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .grid-title { font-size: 12px; font-weight: 600; word-break: break-word; cursor: pointer; }
+  .autolock-select {
+    width: auto !important; min-height: 36px !important; padding: 4px 10px !important;
+    font-size: 12px !important; border-radius: 8px !important;
+  }
+
   .recovery-box {
     font-family: var(--mono); font-size: 16px; letter-spacing: 0.6px;
     background: var(--bg); border: 1px dashed var(--warn); border-radius: 10px;
@@ -385,7 +406,15 @@
         <div id="active-folder-sub" class="small muted">Decrypted in memory only.</div>
       </div>
       <div class="row">
-        <button id="btn-folder-export" class="primary">Decrypt &amp; Restore Folder</button>
+        <select id="select-autolock" class="autolock-select" title="Auto-lock after inactivity">
+          <option value="300000">Auto-Lock: 5m</option>
+          <option value="600000">Auto-Lock: 10m</option>
+          <option value="900000">Auto-Lock: 15m</option>
+          <option value="0">Auto-Lock: Off</option>
+        </select>
+        <button id="btn-folder-export" class="primary">Decrypt &amp; Restore</button>
+        <button id="btn-verify-all">Verify Integrity</button>
+        <button id="btn-folder-change-pw">Change Password</button>
         <button id="btn-folder-regen-rk">New Recovery Key</button>
         <button id="btn-folder-lock-back" class="danger">Lock Folder</button>
       </div>
@@ -399,7 +428,9 @@
         <div class="toolbar-actions">
           <input type="file" id="input-add-files" multiple class="hidden">
           <button id="btn-add-files" class="primary">+ Add Files</button>
-          <button id="btn-rescan-plain">Scan for Plain Files</button>
+          <button id="btn-new-note">+ New Note</button>
+          <button id="btn-view-toggle">Grid View</button>
+          <button id="btn-rescan-plain">Scan Plain</button>
         </div>
       </div>
 
@@ -407,7 +438,7 @@
       <div id="subfolder-grid" class="subfolder-grid hidden"></div>
       <div id="vault-stats" class="small muted" style="margin-bottom: 10px;"></div>
 
-      <div style="overflow-x: auto;">
+      <div id="file-table-wrap" style="overflow-x: auto;">
         <table>
           <thead>
             <tr>
@@ -421,6 +452,7 @@
           <tbody id="file-tbody"></tbody>
         </table>
       </div>
+      <div id="file-grid-view" class="file-grid-view hidden"></div>
       <div id="empty-vault-msg" class="muted small hidden" style="padding: 20px 0; text-align: center;">
         No encrypted files in this folder yet.
       </div>
@@ -583,6 +615,10 @@
     currentSubPath: '',
     filteredFiles: [],
     viewingIndex: -1,
+    viewMode: 'list',
+    autoLockTimer: null,
+    autoLockMs: 300000,
+    thumbUrls: new Set(),
     activeObjectUrls: new Set(),
     pendingExtFile: null
   };
@@ -1308,6 +1344,7 @@
     showView('view-vault');
     $('active-folder-title').textContent = `Unlocked: ${state.folderName}`;
     renderFileList();
+    resetAutoLockTimer();
     if (state.mode === 'fsa') {
       await scanForNewPlainFiles();
     }
@@ -1460,9 +1497,64 @@
 
     if (!files.length && (q || sg.classList.contains('hidden'))) {
       show($('empty-vault-msg'));
+      hide($('file-grid-view'));
       return;
     }
     hide($('empty-vault-msg'));
+
+    for (const u of state.thumbUrls) URL.revokeObjectURL(u);
+    state.thumbUrls.clear();
+    const gridEl = $('file-grid-view');
+    gridEl.innerHTML = '';
+
+    if (state.viewMode === 'grid') {
+      hide($('file-table-wrap'));
+      show(gridEl);
+      for (const f of files) {
+        const card = document.createElement('div');
+        card.className = 'grid-card';
+        const thumb = document.createElement('div');
+        thumb.className = 'grid-thumb';
+        thumb.onclick = () => handleOpenClick(f);
+        const ext = getExtension(f.name);
+        if (/\.(jpg|jpeg|png|gif|webp|bmp|svg)$/.test(ext)) {
+          thumb.textContent = 'IMG';
+          getEncryptedFileBlob(f.id, f.path || '').then(async (encB) => {
+            if (!state.masterKey) return;
+            const parts = await decryptFileToParts(encB, f.id, state.masterKey);
+            if (!state.masterKey) return;
+            const u = URL.createObjectURL(new Blob(parts, { type: mimeFromExt(ext) }));
+            state.thumbUrls.add(u);
+            thumb.innerHTML = '';
+            const im = document.createElement('img');
+            im.src = u;
+            thumb.appendChild(im);
+          }).catch(() => {});
+        } else {
+          thumb.textContent = (ext ? ext.slice(1).toUpperCase() : 'NO EXT') + ` • ${formatBytes(f.size)}`;
+        }
+        const title = document.createElement('div');
+        title.className = 'grid-title';
+        title.textContent = f.name;
+        title.onclick = () => handleOpenClick(f);
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.style.gap = '4px';
+        const bRen = document.createElement('button');
+        bRen.style.flex = '1'; bRen.style.padding = '4px 6px'; bRen.style.fontSize = '11px';
+        bRen.textContent = 'Rename'; bRen.onclick = () => renameEncryptedEntry(f);
+        const bDel = document.createElement('button');
+        bDel.className = 'danger'; bDel.style.flex = '1'; bDel.style.padding = '4px 6px'; bDel.style.fontSize = '11px';
+        bDel.textContent = 'Delete'; bDel.onclick = () => deleteEncryptedEntry(f);
+        row.append(bRen, bDel);
+        card.append(thumb, title, row);
+        gridEl.appendChild(card);
+      }
+      return;
+    }
+
+    show($('file-table-wrap'));
+    hide(gridEl);
 
     for (const f of files) {
       const tr = document.createElement('tr');
@@ -1516,11 +1608,14 @@
       const btnOpen = document.createElement('button');
       btnOpen.textContent = 'Open';
       btnOpen.onclick = () => handleOpenClick(f);
+      const btnRen = document.createElement('button');
+      btnRen.textContent = 'Rename';
+      btnRen.onclick = () => renameEncryptedEntry(f);
       const btnDel = document.createElement('button');
       btnDel.className = 'danger';
       btnDel.textContent = 'Delete';
       btnDel.onclick = () => deleteEncryptedEntry(f);
-      row.append(btnOpen, btnDel);
+      row.append(btnOpen, btnRen, btnDel);
       tdAct.appendChild(row);
 
       tr.append(tdName, tdPath, tdSize, tdChunks, tdAct);
@@ -1529,6 +1624,127 @@
   }
 
   $('search-files').addEventListener('input', renderFileList);
+
+  async function renameEncryptedEntry(entry) {
+    const newName = prompt('Enter new file name:', entry.name);
+    if (!newName || !newName.trim() || newName.trim() === entry.name) return;
+    entry.name = newName.trim();
+    entry.modifiedAt = Date.now();
+    await saveFolderHeaderAndIndex();
+    renderFileList();
+  }
+
+  $('btn-view-toggle').addEventListener('click', () => {
+    state.viewMode = state.viewMode === 'list' ? 'grid' : 'list';
+    $('btn-view-toggle').textContent = state.viewMode === 'grid' ? 'List View' : 'Grid View';
+    renderFileList();
+  });
+
+  $('btn-new-note').addEventListener('click', () => {
+    let noteName = prompt('Enter note filename (e.g. secret.txt or notes.md):', 'note.txt');
+    if (!noteName || !noteName.trim()) return;
+    noteName = noteName.trim();
+    const body = $('viewer-body');
+    const foot = $('viewer-foot');
+    body.innerHTML = '';
+    foot.innerHTML = '';
+    $('viewer-title').textContent = `New Note: ${noteName}`;
+    $('viewer-badge').textContent = 'In-Memory Only';
+    $('btn-viewer-prev').disabled = true;
+    $('btn-viewer-next').disabled = true;
+
+    const ta = document.createElement('textarea');
+    ta.className = 'viewer-text';
+    ta.placeholder = 'Write your encrypted note here...';
+    body.appendChild(ta);
+
+    const saveBtn = document.createElement('button');
+    saveBtn.className = 'primary';
+    saveBtn.textContent = 'Encrypt & Save Note';
+    saveBtn.onclick = async () => {
+      const blob = new Blob([enc.encode(ta.value)], { type: 'text/plain' });
+      const fileObj = new File([blob], noteName, { type: 'text/plain', lastModified: Date.now() });
+      await safeLockSingleFile(fileObj, state.currentSubPath || '');
+      await saveFolderHeaderAndIndex();
+      setProgress(false);
+      renderFileList();
+      closeViewer();
+    };
+    foot.appendChild(saveBtn);
+    $('modal-viewer').classList.add('open');
+    setTimeout(() => ta.focus(), 50);
+  });
+
+  $('btn-verify-all').addEventListener('click', async () => {
+    const files = state.index?.files || [];
+    if (!files.length) return alert('No encrypted files to verify.');
+    const bad = [];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      const remLabel = `${i}/${files.length} checked • ${files.length - i} remaining`;
+      try {
+        const encBlob = await getEncryptedFileBlob(f.id, f.path || '');
+        await verifyEncryptedBlob(
+          encBlob, f.id, f.size, f.chunks, state.masterKey,
+          (pct, c, total) => setProgress(true, `Verifying: ${f.name}`, ((i + pct / 100) / files.length) * 100, `Chunk ${c}/${total}`, remLabel)
+        );
+      } catch {
+        bad.push(f.name);
+      }
+    }
+    setProgress(false);
+    if (bad.length) alert(`Integrity check failed for ${bad.length} file(s):\n${bad.join('\n')}`);
+    else alert(`All ${files.length} encrypted file(s) verified 100% intact!`);
+  });
+
+  $('btn-folder-change-pw').addEventListener('click', async () => {
+    const oldPw = prompt(`Enter current password for "${state.folderName}":`);
+    if (!oldPw) return;
+    try {
+      await unwrapMasterKeyWithSecret(state.header, oldPw, false);
+    } catch {
+      return alert('Incorrect current password.');
+    }
+    const npw = prompt('Enter NEW folder password (min 4 characters):');
+    if (!npw || npw.length < 4) return alert('Password must be at least 4 characters.');
+    const npw2 = prompt('Confirm NEW folder password:');
+    if (npw !== npw2) return alert('Passwords do not match.');
+    try {
+      setProgress(true, 'Updating folder password...', 50, 'Re-wrapping master key...');
+      const pwSalt = crypto.getRandomValues(new Uint8Array(16));
+      const pwWrapIv = crypto.getRandomValues(new Uint8Array(12));
+      const pwKey = await deriveWrappingKey(npw, pwSalt, state.header.iterations || PBKDF2_ITERS);
+      const pwWrapped = await crypto.subtle.wrapKey('raw', state.masterKey, pwKey, { name: 'AES-GCM', iv: pwWrapIv });
+      state.header.pwSalt = toBase64(pwSalt);
+      state.header.pwWrapIv = toBase64(pwWrapIv);
+      state.header.pwWrappedMasterKey = toBase64(pwWrapped);
+      await saveFolderHeaderAndIndex();
+      setProgress(false);
+      alert('Folder password updated! Your existing Recovery Key still works.');
+    } catch (err) {
+      setProgress(false);
+      alert('Failed to update password: ' + err.message);
+    }
+  });
+
+  function resetAutoLockTimer() {
+    if (state.autoLockTimer) clearTimeout(state.autoLockTimer);
+    if (!state.masterKey || !state.autoLockMs) return;
+    state.autoLockTimer = setTimeout(() => {
+      if (state.masterKey) {
+        lockVault();
+        alert('Folder automatically locked due to inactivity.');
+      }
+    }, state.autoLockMs);
+  }
+
+  $('select-autolock').addEventListener('change', (e) => {
+    state.autoLockMs = parseInt(e.target.value, 10) || 0;
+    resetAutoLockTimer();
+  });
+  ['mousemove', 'keydown', 'touchstart', 'click'].forEach(evt =>
+    document.addEventListener(evt, () => { if (state.masterKey) resetAutoLockTimer(); }, { passive: true })
+  );
 
   function deleteEncryptedEntry(entry) {
     openFolderUnlockModal({
@@ -1906,8 +2122,11 @@
 
   // ==================== Lock & Memory Wipe ====================
   function lockVault() {
+    if (state.autoLockTimer) { clearTimeout(state.autoLockTimer); state.autoLockTimer = null; }
     for (const url of state.activeObjectUrls) URL.revokeObjectURL(url);
     state.activeObjectUrls.clear();
+    for (const url of state.thumbUrls) URL.revokeObjectURL(url);
+    state.thumbUrls.clear();
     state.folderHandle = null;
     state.folderName = '';
     state.header = null;

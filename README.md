@@ -80,7 +80,13 @@ MyPhotos/
 | **Safe Locking Order** | ✅ | Writes encrypted chunks → decrypts & verifies every chunk + byte size → updates `.vault.idx` → deletes plain original. |
 | **Live Progress & Remaining Count** | 📊 | Shows real-time overall percentage (`0%–100%`) and `X/Y done • Z remaining` badge during encryption and decryption. |
 | **Auto-Detect Plain Files** | 🕵️ | If anyone pastes unencrypted files into a locked folder later, unlocking it automatically detects them and asks to encrypt. |
-| **Subfolder Navigation** | 📁 | Interactive subfolder cards and breadcrumb bar (`⬅ Back` / `Root / Subfolder`) with scoped search. |
+| **Subfolder Navigation** | 📁 | Interactive subfolder cards, `+ Subfolder` creation, `Move` between subfolders, and breadcrumb bar (`⬅ Back` / `Root / Subfolder`). |
+| **Favorites, Filters & Sort** | ⭐ | Star (`★`) important files, filter by **Images / Videos / PDFs / Notes / Favorites**, and sort by **Name / Size / Date**. |
+| **Drag-and-Drop Encryption** | 🖱️ | Drag files directly onto the unlocked folder window to encrypt them into the current subfolder. |
+| **Vault Trash / Recycle Bin** | 🗑️ | Move deleted files to a hidden Trash inside `.vault.idx` with **Restore** or **Delete Forever** (password-protected). |
+| **One-Click Encrypted Backup** | 📦 | Export the entire encrypted folder into a single `.vaultbak` file (and open `.vaultbak` directly in Phone/Compatibility Mode). |
+| **Clipboard Auto-Clear (30s)** | 📋 | Automatically clears the clipboard 30 seconds after copying your Recovery Key. |
+| **Light / Dark Theme Toggle** | ☀️ | Switch between Dark Mode and Light Mode from the header. |
 | **List & Photo Grid View** | 🖼️ | Switch between Table/Mobile-Card View and a **Grid View** with in-memory image thumbnails. |
 | **Forward & Backward Viewer** | ◀️▶️ | View Images, Videos, Audio, PDFs, and Text in memory and step between files with **◀ Prev** / **Next ▶** (or Arrow keys). |
 | **Create Secure Notes** | 📝 | Write `.txt` / `.md` notes directly inside the vault and encrypt them straight into the current subfolder. |

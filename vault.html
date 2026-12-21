@@ -212,6 +212,20 @@
     height: 100%; width: 0%; background: linear-gradient(90deg, #3b82f6, #60a5fa); transition: width 0.15s linear;
   }
 
+  body.light {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #eef2f6;
+    --border: #d0d7de;
+    --text: #1f2328;
+    --muted: #57606a;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+  }
+  body.light header { background: rgba(244, 246, 249, 0.9); }
+  .drop-active { border-color: var(--accent) !important; box-shadow: 0 0 0 3px var(--accent-glow) !important; }
+  .fav-btn { background: transparent; border-color: transparent; padding: 2px 6px; min-height: 28px; font-size: 15px; color: var(--muted); }
+  .fav-btn.active { color: #f5b942; }
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(0,0,0,0.76);
     backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
@@ -283,7 +297,21 @@
     tbody td:last-child .row { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     tbody td:last-child button { width: 100%; }
 
-    .modal-backdrop { padding: 0; }
+    body.light {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #eef2f6;
+    --border: #d0d7de;
+    --text: #1f2328;
+    --muted: #57606a;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+  }
+  body.light header { background: rgba(244, 246, 249, 0.9); }
+  .drop-active { border-color: var(--accent) !important; box-shadow: 0 0 0 3px var(--accent-glow) !important; }
+  .fav-btn { background: transparent; border-color: transparent; padding: 2px 6px; min-height: 28px; font-size: 15px; color: var(--muted); }
+  .fav-btn.active { color: #f5b942; }
+  .modal-backdrop { padding: 0; }
     .modal:not(.narrow) { max-width: 100%; max-height: 100dvh; height: 100dvh; border-radius: 0; border: none; }
     .modal.narrow { margin: 12px; max-height: 90dvh; }
     .viewer-media { max-height: 74dvh; }
@@ -302,6 +330,7 @@
       </div>
     </div>
     <div class="badges">
+      <button id="btn-theme-toggle" type="button" style="min-height:30px;padding:4px 10px;font-size:11px;">☀️ Light</button>
       <span id="badge-crypto" class="badge">Web Crypto: checking...</span>
       <span id="badge-fs" class="badge">Storage: checking...</span>
       <button id="btn-lock" class="danger hidden">Lock &amp; Close</button>
@@ -413,6 +442,7 @@
           <option value="0">Auto-Lock: Off</option>
         </select>
         <button id="btn-folder-export" class="primary">Decrypt &amp; Restore</button>
+        <button id="btn-backup-bundle">Backup (.vaultbak)</button>
         <button id="btn-verify-all">Verify Integrity</button>
         <button id="btn-folder-change-pw">Change Password</button>
         <button id="btn-folder-regen-rk">New Recovery Key</button>
@@ -420,16 +450,31 @@
       </div>
     </div>
 
-    <div class="card">
+    <div id="files-drop-card" class="card">
       <div class="toolbar">
-        <div class="search-box">
-          <input type="text" id="search-files" placeholder="Search encrypted files...">
+        <div class="search-box" style="display:flex;gap:8px;flex-wrap:wrap;flex:2;">
+          <input type="text" id="search-files" placeholder="Search encrypted files..." style="flex:1;min-width:150px;">
+          <select id="select-filter" class="autolock-select">
+            <option value="all">All Types</option>
+            <option value="fav">★ Favorites</option>
+            <option value="img">Images</option>
+            <option value="vid">Videos</option>
+            <option value="pdf">PDFs</option>
+            <option value="txt">Notes / Text</option>
+          </select>
+          <select id="select-sort" class="autolock-select">
+            <option value="name">Sort: Name</option>
+            <option value="size">Sort: Largest</option>
+            <option value="date">Sort: Newest</option>
+          </select>
         </div>
         <div class="toolbar-actions">
           <input type="file" id="input-add-files" multiple class="hidden">
           <button id="btn-add-files" class="primary">+ Add Files</button>
           <button id="btn-new-note">+ New Note</button>
+          <button id="btn-new-subfolder">+ Subfolder</button>
           <button id="btn-view-toggle">Grid View</button>
+          <button id="btn-trash-toggle">🗑️ Trash (0)</button>
           <button id="btn-rescan-plain">Scan Plain</button>
         </div>
       </div>
@@ -616,6 +661,7 @@
     filteredFiles: [],
     viewingIndex: -1,
     viewMode: 'list',
+    showTrash: false,
     autoLockTimer: null,
     autoLockMs: 300000,
     thumbUrls: new Set(),
@@ -1030,6 +1076,28 @@
     state.compatHdrs = [];
     state.compatIdxs = [];
     for (const f of files) {
+      if (f.name.endsWith('.vaultbak')) {
+        try {
+          const buf = await f.arrayBuffer();
+          const hdrLen = new DataView(buf).getUint32(0, false);
+          const manifest = JSON.parse(dec.decode(new Uint8Array(buf, 4, hdrLen)));
+          let off = 4 + hdrLen;
+          for (const item of manifest.entries) {
+            const slice = buf.slice(off, off + item.size);
+            off += item.size;
+            const unpacked = new File([slice], item.name);
+            if (item.name === HDR_NAME) {
+              state.compatHdrs.push({ file: unpacked, header: JSON.parse(await unpacked.text()), relPath: '' });
+            } else if (item.name === IDX_NAME) {
+              state.compatIdxs.push({ file: unpacked, relPath: '' });
+            } else {
+              state.compatFiles.set(item.name, unpacked);
+            }
+          }
+          state.folderName = manifest.folderName || 'Backup Vault';
+          continue;
+        } catch {}
+      }
       if (f.name === HDR_NAME) {
         try {
           state.compatHdrs.push({ file: f, header: JSON.parse(await f.text()), relPath: f.webkitRelativePath || '' });
@@ -1146,8 +1214,11 @@
     if (!rk) return;
     try {
       await navigator.clipboard.writeText(rk);
-      $('btn-rk-copy').textContent = 'Copied! (Write on paper & clear clipboard)';
-      setTimeout(() => { $('btn-rk-copy').textContent = 'Copy Recovery Key'; }, 3000);
+      $('btn-rk-copy').textContent = 'Copied! Auto-clears in 30s';
+      setTimeout(async () => {
+        try { await navigator.clipboard.writeText(''); } catch {}
+        $('btn-rk-copy').textContent = 'Copy Recovery Key';
+      }, 30000);
     } catch { alert('Copy failed — please select and copy manually.'); }
   });
 
@@ -1398,20 +1469,34 @@
     const tbody = $('file-tbody');
     tbody.innerHTML = '';
 
-    const allFiles = state.index?.files || [];
+    const allRaw = state.index?.files || [];
+    const trashedCount = allRaw.filter(f => f.trashed).length;
+    $('btn-trash-toggle').textContent = state.showTrash ? '⬅ Back to Files' : `🗑️ Trash (${trashedCount})`;
+
+    const allFiles = allRaw.filter(f => state.showTrash ? !!f.trashed : !f.trashed);
+    const filterVal = $('select-filter').value || 'all';
+    const sortVal = $('select-sort').value || 'name';
     const curPath = state.currentSubPath || '';
     const bb = $('breadcrumb-bar');
     const sg = $('subfolder-grid');
     let files = [];
 
-    if (q) {
+    const matchesFilter = (f) => {
+      if (q && !f.name.toLowerCase().includes(q) && !(f.path || '').toLowerCase().includes(q)) return false;
+      const ext = getExtension(f.name);
+      if (filterVal === 'fav') return !!f.fav;
+      if (filterVal === 'img') return /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/.test(ext);
+      if (filterVal === 'vid') return /\.(mp4|webm|mkv|mov)$/.test(ext);
+      if (filterVal === 'pdf') return ext === '.pdf';
+      if (filterVal === 'txt') return /\.(txt|md|json|csv|log|js|css|html)$/.test(ext);
+      return true;
+    };
+
+    if (q || state.showTrash || filterVal !== 'all') {
       hide(bb);
       hide(sg);
-      files = allFiles.filter(f =>
-        f.name.toLowerCase().includes(q) || (f.path || '').toLowerCase().includes(q)
-      );
+      files = allFiles.filter(matchesFilter);
     } else {
-      // Build breadcrumbs
       bb.innerHTML = '';
       show(bb);
       if (curPath) {
@@ -1436,8 +1521,7 @@
         const parts = curPath.split('/');
         parts.forEach((seg, idx) => {
           const sep = document.createElement('span');
-          sep.className = 'muted';
-          sep.textContent = '/';
+          sep.className = 'muted'; sep.textContent = '/';
           bb.appendChild(sep);
           const segPath = parts.slice(0, idx + 1).join('/');
           const cBtn = document.createElement('button');
@@ -1448,19 +1532,22 @@
         });
       }
 
-      // Compute immediate child subfolders of curPath
-      const subMap = new Map(); // childName -> { fullPath, count, bytes }
+      const subMap = new Map();
       const prefix = curPath ? curPath + '/' : '';
+      for (const vf of (state.index?.folders || [])) {
+        if (vf.startsWith(prefix)) {
+          const child = vf.slice(prefix.length).split('/')[0];
+          if (child && !subMap.has(child)) subMap.set(child, { fullPath: prefix + child, count: 0, bytes: 0 });
+        }
+      }
       for (const f of allFiles) {
         const fp = f.path || '';
         if (fp === curPath) {
           files.push(f);
         } else if (fp.startsWith(prefix)) {
-          const rest = fp.slice(prefix.length);
-          const childName = rest.split('/')[0];
+          const childName = fp.slice(prefix.length).split('/')[0];
           if (!childName) continue;
-          const fullChild = prefix + childName;
-          const cur = subMap.get(childName) || { fullPath: fullChild, count: 0, bytes: 0 };
+          const cur = subMap.get(childName) || { fullPath: prefix + childName, count: 0, bytes: 0 };
           cur.count++;
           cur.bytes += (f.size || 0);
           subMap.set(childName, cur);
@@ -1487,6 +1574,12 @@
         hide(sg);
       }
     }
+
+    files.sort((a, b) => {
+      if (sortVal === 'size') return (b.size || 0) - (a.size || 0);
+      if (sortVal === 'date') return (b.modifiedAt || b.createdAt || 0) - (a.modifiedAt || a.createdAt || 0);
+      return a.name.localeCompare(b.name);
+    });
 
     state.filteredFiles = files;
     const totalBytes = allFiles.reduce((a, f) => a + (f.size || 0), 0);
@@ -1565,6 +1658,13 @@
       const fileCell = document.createElement('div');
       fileCell.className = 'file-cell';
 
+      const favBtn = document.createElement('button');
+      favBtn.className = 'fav-btn' + (f.fav ? ' active' : '');
+      favBtn.textContent = f.fav ? '★' : '☆';
+      favBtn.title = 'Toggle Favorite';
+      favBtn.onclick = async () => { f.fav = !f.fav; await saveFolderHeaderAndIndex(); renderFileList(); };
+      fileCell.appendChild(favBtn);
+
       const pill = document.createElement('span');
       let pillClass = 'type-pill', pillText = 'FILE';
       if (/\.(jpg|jpeg|png|gif|webp|bmp|svg)$/.test(ext)) { pillClass += ' img'; pillText = 'IMG'; }
@@ -1608,14 +1708,34 @@
       const btnOpen = document.createElement('button');
       btnOpen.textContent = 'Open';
       btnOpen.onclick = () => handleOpenClick(f);
-      const btnRen = document.createElement('button');
-      btnRen.textContent = 'Rename';
-      btnRen.onclick = () => renameEncryptedEntry(f);
-      const btnDel = document.createElement('button');
-      btnDel.className = 'danger';
-      btnDel.textContent = 'Delete';
-      btnDel.onclick = () => deleteEncryptedEntry(f);
-      row.append(btnOpen, btnRen, btnDel);
+      if (state.showTrash) {
+        const btnRest = document.createElement('button');
+        btnRest.className = 'primary';
+        btnRest.textContent = 'Restore';
+        btnRest.onclick = async () => { f.trashed = false; await saveFolderHeaderAndIndex(); renderFileList(); };
+        const btnDel = document.createElement('button');
+        btnDel.className = 'danger';
+        btnDel.textContent = 'Delete Forever';
+        btnDel.onclick = () => deleteEncryptedEntry(f);
+        row.append(btnOpen, btnRest, btnDel);
+      } else {
+        const btnRen = document.createElement('button');
+        btnRen.textContent = 'Rename';
+        btnRen.onclick = () => renameEncryptedEntry(f);
+        const btnMov = document.createElement('button');
+        btnMov.textContent = 'Move';
+        btnMov.onclick = () => moveEncryptedEntry(f);
+        const btnDel = document.createElement('button');
+        btnDel.className = 'danger';
+        btnDel.textContent = 'Trash';
+        btnDel.onclick = async () => {
+          if (!confirm(`Move "${f.name}" to Vault Trash?`)) return;
+          f.trashed = true;
+          await saveFolderHeaderAndIndex();
+          renderFileList();
+        };
+        row.append(btnOpen, btnRen, btnMov, btnDel);
+      }
       tdAct.appendChild(row);
 
       tr.append(tdName, tdPath, tdSize, tdChunks, tdAct);
@@ -1624,6 +1744,101 @@
   }
 
   $('search-files').addEventListener('input', renderFileList);
+  $('select-filter').addEventListener('change', renderFileList);
+  $('select-sort').addEventListener('change', renderFileList);
+  $('btn-trash-toggle').addEventListener('click', () => {
+    state.showTrash = !state.showTrash;
+    renderFileList();
+  });
+
+  $('btn-theme-toggle').addEventListener('click', () => {
+    const isLight = document.body.classList.toggle('light');
+    $('btn-theme-toggle').textContent = isLight ? '🌙 Dark' : '☀️ Light';
+  });
+
+  $('btn-new-subfolder').addEventListener('click', async () => {
+    const name = prompt('Enter new subfolder name:');
+    if (!name || !name.trim()) return;
+    const clean = name.trim().replace(/[\\/]+/g, '');
+    const full = state.currentSubPath ? `${state.currentSubPath}/${clean}` : clean;
+    if (!state.index.folders) state.index.folders = [];
+    if (!state.index.folders.includes(full)) state.index.folders.push(full);
+    if (state.mode === 'fsa') await getSubdirHandle(full, true);
+    await saveFolderHeaderAndIndex();
+    renderFileList();
+  });
+
+  async function moveEncryptedEntry(entry) {
+    const targetPath = prompt('Move to subfolder path (leave blank for Root, e.g. Vacation/2025):', entry.path || '');
+    if (targetPath === null) return;
+    const cleanPath = targetPath.trim().replace(/^\/+|\/+$/g, '');
+    if (cleanPath === (entry.path || '')) return;
+    try {
+      if (state.mode === 'fsa') {
+        const blob = await getEncryptedFileBlob(entry.id, entry.path || '');
+        const destDir = await getSubdirHandle(cleanPath, true);
+        await writeFileFSA(destDir, entry.id, blob);
+        await removeEncryptedEntryFromDisk(entry.id, entry.path || '');
+      }
+      entry.path = cleanPath;
+      entry.modifiedAt = Date.now();
+      await saveFolderHeaderAndIndex();
+      renderFileList();
+    } catch (err) {
+      alert('Move failed: ' + err.message);
+    }
+  }
+
+  $('btn-backup-bundle').addEventListener('click', async () => {
+    const files = state.index?.files || [];
+    try {
+      const items = [];
+      const blobs = [];
+      const hdrBlob = new Blob([JSON.stringify(state.header, null, 2)]);
+      const idxBlob = new Blob([await encryptIndex(state.index, state.masterKey)]);
+      items.push({ name: HDR_NAME, size: hdrBlob.size }); blobs.push(hdrBlob);
+      items.push({ name: IDX_NAME, size: idxBlob.size }); blobs.push(idxBlob);
+
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        setProgress(true, `Bundling backup: ${f.name}`, ((i + 1) / files.length) * 100, 'Packing encrypted chunks...', `${i + 1}/${files.length}`);
+        const b = await getEncryptedFileBlob(f.id, f.path || '');
+        items.push({ name: f.id, size: b.size });
+        blobs.push(b);
+      }
+      const manifestBytes = enc.encode(JSON.stringify({ version: 1, folderName: state.folderName, entries: items }));
+      const lenBuf = new Uint8Array(4);
+      new DataView(lenBuf.buffer).setUint32(0, manifestBytes.byteLength, false);
+      const bundle = new Blob([lenBuf, manifestBytes, ...blobs]);
+      setProgress(false);
+      triggerDownload(bundle, `${state.folderName || 'vault'}.vaultbak`);
+    } catch (err) {
+      setProgress(false);
+      alert('Backup failed: ' + err.message);
+    }
+  });
+
+  // Drag-and-drop encryption onto #files-drop-card
+  const dropCard = $('files-drop-card');
+  dropCard.addEventListener('dragover', (e) => { e.preventDefault(); dropCard.classList.add('drop-active'); });
+  dropCard.addEventListener('dragleave', () => dropCard.classList.remove('drop-active'));
+  dropCard.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    dropCard.classList.remove('drop-active');
+    const files = Array.from(e.dataTransfer?.files || []);
+    if (!files.length || !state.masterKey) return;
+    try {
+      for (let i = 0; i < files.length; i++) {
+        await safeLockSingleFile(files[i], state.currentSubPath || '', null, { index: i, total: files.length });
+      }
+      await saveFolderHeaderAndIndex();
+      setProgress(false);
+      renderFileList();
+    } catch (err) {
+      setProgress(false);
+      alert('Drop encryption failed: ' + err.message);
+    }
+  });
 
   async function renameEncryptedEntry(entry) {
     const newName = prompt('Enter new file name:', entry.name);

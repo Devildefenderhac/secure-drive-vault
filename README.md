@@ -29,7 +29,7 @@
 | Layer | Technology / Language | Purpose |
 | :--- | :--- | :--- |
 | 📄 **Structure** | **HTML5** | Single-file app shell, modals, media viewers, file inputs |
-| 🎨 **Styling & UX** | **CSS3** (Custom Properties, Grid, Flexbox, `@media`) | Dark theme, sticky header, responsive desktop table & mobile cards |
+| 🎨 **Styling & UX** | **CSS3 Claymorphism** (Custom Properties, Grid, Flexbox, `@media`) | Tactile 3D clay cards/buttons in Dark & Light modes, responsive desktop table & mobile cards |
 | ⚡ **Logic** | **Vanilla JavaScript (ES6+)** | Async chunking, subfolder tree, state management, DOM rendering |
 | 🔒 **Cryptography** | **Web Crypto API** (`AES-256-GCM`, `PBKDF2-SHA256`) | Key derivation (`600,000` rounds), key wrapping, chunk encryption |
 | 📂 **Drive Access** | **File System Access API** (`showDirectoryPicker`) | Direct read/write/delete on Windows & Linux (Chrome / Edge) |
